@@ -1,5 +1,6 @@
 import express from "express";
 import conectaNaDatabase from "./config/dbConnect.js";
+import manipuladorDeErros from "./middllewares/manipuladorDeErros.js";
 import routes from "./routes/index.js";
 
 const conexao = await conectaNaDatabase();
@@ -15,11 +16,9 @@ conexao.once("open", () => {
 const app = express();
 routes(app);
 
-app.delete("/livros/:id", (request, response) => {
-    const index = buscaLivro(request.params.id);
-    livros.splice(index, 1);
-    response.status(200).send("Livro removido com sucesso");
-});
+// Middleware de erro, normalmente recebe 4 parametros... fundção do express
+ 
+app.use(manipuladorDeErros);
 
 export default app;
 

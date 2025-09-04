@@ -1,65 +1,63 @@
-import livro from "../models/Livro.js"
+import livros from "../models/Livro.js";
 
 class LivroController {
-    static async listarLivros (request, response) {
+    static async listarLivros (request, response, next) {
         try {
-            const listaLivros = await livro.find({}); //.find metodo do mongoose
+            const listaLivros = await livros.find({}); //.find metodo do mongoose
             response.status(200).json(listaLivros);
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha na requisição`})
+            next(erro);
         }
     }
 
-    static async listarLivroPorId (request, response) {
+    static async listarLivroPorId (request, response, next) {
         try {
             const id = request.params.id;   
-            const livroEncontrado = await livro.findById(id); //.find metodo do mongoose
+            const livroEncontrado = await livros.findById(id); //.find metodo do mongoose
             response.status(200).json(livroEncontrado);
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha na requisição do livro`})
+            next(erro);
         }
     }
 
-    static async cadastrarLivro (request, response) {
-        const novoLivro = request.body;
+    static async cadastrarLivro (request, response, next) {
         try {
-            const autorEncontrado = await autor.findById(novoLivro.autor);
-            const livroCompleto = { ...novoLivro, autor: { ...autorEncontrado._doc }}
-            const livroCriado = await livro.create(livroCompleto);
-            response.status(201).json( { message: "criado com sucesso", livro: novoLivro });
+            let livro = new livros(request.body);
+            const livroResultado = await livro.save();
+
+            response.status(201).json(livroResultado.toJSON());
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha ao cadastrar livro` });
+            next(erro);
         }
     }
 
-    static async atualizarLivro (request, response) {
+    static async atualizarLivro (request, response, next) {
         try {
             const id = request.params.id;   
-            await livro.findByIdAndUpdate(id, request.body); //.find metodo do mongoose
+            await livros.findByIdAndUpdate(id, request.body); //.find metodo do mongoose
             response.status(200).json({ message: "Livro atualizado!" });
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha na atualização do livro`})
+            next(erro);
         }
     }
 
-    static async excluirLivro (request, response) {
+    static async excluirLivro (request, response, next) {
         try {
             const id = request.params.id;   
-            await livro.findByIdAndDelete(id); //.find metodo do mongoose
+            await livros.findByIdAndDelete(id); //.find metodo do mongoose
             response.status(200).json({ message: "Livro excluído com sucesso!" });
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha na exclusão do livro`})
+            next(erro);
         }
     }
 
-    static async listarLivrosPorEditora (request, response) {
-        const editora = request.query.editora;
-
+    static async listarLivrosPorEditora (request, response, next) {
         try {
-            const livrosPorEditora = await livro.find({ editora: editora });
+            const editora = request.query.editora;
+            const livrosPorEditora = await livros.find({ editora: editora });
             response.status(200).json(livrosPorEditora)
         } catch (erro) {
-            response.status(500).json({ message: `${erro.message} - falha na busca`})
+            next(erro);
         }
     }
 };

@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import autores from "../models/Autor.js"
 
 
@@ -13,7 +12,7 @@ class AutorController {
         }
     }
 
-    static async listarAutoresPorId (request, response) {
+    static async listarAutoresPorId (request, response, next) {
         try {
             const id = request.params.id;
       
@@ -27,15 +26,11 @@ class AutorController {
             }
       
           } catch (erro) {
-            if(erro instanceof mongoose.Error.CastError){
-                response.status(400).send({message: "Um ou mais dados fornecidos estão incorretos."})
-            } else {
-                response.status(500).send({message: "Erro interno de servidor."})
-            }
+            next(erro);
           }
     }
 
-    static async cadastrarAutor (request, response) {
+    static async cadastrarAutor (request, response, next) {
         try {
             let autor = new autores(request.body);
       
@@ -43,11 +38,11 @@ class AutorController {
       
             response.status(201).send(autorResultado.toJSON());
           } catch (erro) {
-            response.status(500).send({message: `${erro.message} - falha ao cadastrar Autor.`});
-          }response
+            next(erro);
+          }
     }
 
-    static async atualizarAutor (request, response) {
+    static async atualizarAutor (request, response, next) {
         try {
             const id = request.params.id;
        
@@ -55,11 +50,11 @@ class AutorController {
       
             response.status(200).send({message: "Autor atualizado com sucesso"});
           } catch (erro) {
-            response.status(500).send({message: erro.message});
+            next(erro);
           }
     }
 
-    static async excluirAutor (request, response) {
+    static async excluirAutor (request, response, next) {
         try {
             const id = request.params.id;
       
@@ -67,7 +62,7 @@ class AutorController {
       
             response.status(200).send({message: "Autor removido com sucesso"});
           } catch (erro) {
-            res.status(500).send({message: erro.message});
+            next(erro);
           }
     }
 };
