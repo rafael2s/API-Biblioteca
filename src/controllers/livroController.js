@@ -1,3 +1,4 @@
+import { autor } from "../models/Autor.js";
 import livro from "../models/Livro.js"
 
 class LivroController {
@@ -21,8 +22,11 @@ class LivroController {
     }
 
     static async cadastrarLivro (request, response) {
+        const novoLivro = request.body;
         try {
-            const novoLivro = await livro.create(request.body);
+            const autorEncontrado = await autor.findById(novoLivro.autor);
+            const livroCompleto = { ...novoLivro, autor: { ...autorEncontrado._doc }}
+            const livroCriado = await livro.create(livroCompleto);
             response.status(201).json( { message: "criado com sucesso", livro: novoLivro });
         } catch (erro) {
             response.status(500).json({ message: `${erro.message} - falha ao cadastrar livro` });
@@ -46,6 +50,17 @@ class LivroController {
             response.status(200).json({ message: "Livro excluído com sucesso!" });
         } catch (erro) {
             response.status(500).json({ message: `${erro.message} - falha na exclusão do livro`})
+        }
+    }
+
+    static async listarLivrosPorEditora (request, response) {
+        const editora = request.query.editora;
+
+        try {
+            const livrosPorEditora = await livro.find({ editora: editora });
+            response.status(200).json(livrosPorEditora)
+        } catch (erro) {
+            response.status(500).json({ message: `${erro.message} - falha na busca`})
         }
     }
 };
