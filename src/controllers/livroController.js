@@ -1,10 +1,12 @@
+import NaoEncontrado from "../erros/NaoEncontrado.js";
 import livros from "../models/Livro.js";
 
 class LivroController {
     static async listarLivros (request, response, next) {
         try {
-            const listaLivros = await livros.find({}); //.find metodo do mongoose
-            response.status(200).json(listaLivros);
+            //throw new Error();
+            const livrosResultado = await livros.find().populate("autor").exec();
+            response.status(200).json(livrosResultado);
         } catch (erro) {
             next(erro);
         }
@@ -13,8 +15,14 @@ class LivroController {
     static async listarLivroPorId (request, response, next) {
         try {
             const id = request.params.id;   
-            const livroEncontrado = await livros.findById(id); //.find metodo do mongoose
-            response.status(200).json(livroEncontrado);
+
+            const livrosResultado = await livros.findById(id).populate("autor", "nome").exec();
+            
+            if(livrosResultado !== null){
+                response.status(200).json(livrosResultado);
+            } else {
+                next(new NaoEncontrado("Id do livro não localizado."))
+            }
         } catch (erro) {
             next(erro);
         }
@@ -34,8 +42,13 @@ class LivroController {
     static async atualizarLivro (request, response, next) {
         try {
             const id = request.params.id;   
-            await livros.findByIdAndUpdate(id, request.body); //.find metodo do mongoose
-            response.status(200).json({ message: "Livro atualizado!" });
+            const livroResultado = await livros.findByIdAndUpdate(id, request.body); //.find metodo do mongoose
+            
+            if(livroResultado !== null){
+                response.status(200).json({ message: "Livro atualizado!" });
+            } else {
+                next(new NaoEncontrado("Id do livro não localizado."))
+            }
         } catch (erro) {
             next(erro);
         }
@@ -44,8 +57,13 @@ class LivroController {
     static async excluirLivro (request, response, next) {
         try {
             const id = request.params.id;   
-            await livros.findByIdAndDelete(id); //.find metodo do mongoose
-            response.status(200).json({ message: "Livro excluído com sucesso!" });
+            const livroResultado = await livros.findByIdAndDelete(id); //.find metodo do mongoose
+            
+            if(livroResultado !== null){
+                response.status(200).json({ message: "Livro excluído com sucesso!" });
+            } else {
+                next(new NaoEncontrado("Id do livro não localizado."))
+            }
         } catch (erro) {
             next(erro);
         }

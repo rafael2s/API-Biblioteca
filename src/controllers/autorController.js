@@ -1,3 +1,4 @@
+import NaoEncontrado from "../erros/NaoEncontrado.js";
 import autores from "../models/Autor.js"
 
 
@@ -22,7 +23,7 @@ class AutorController {
                 response.status(200).send(autorResultado);
             } else {
           
-                response.status(404).send({message: "Id do Autor não localizado."});
+                next(new NaoEncontrado("Id do Autor não localizado."));
             }
       
           } catch (erro) {
@@ -46,9 +47,14 @@ class AutorController {
         try {
             const id = request.params.id;
        
-            await autores.findByIdAndUpdate(id, {$set: request.body});
-      
-            response.status(200).send({message: "Autor atualizado com sucesso"});
+            const autorResultado = await autores.findByIdAndUpdate(id, {$set: request.body});
+
+            if (autorResultado !== null){
+              response.status(200).send({message: "Autor atualizado com sucesso"});
+            } else {
+              next(new NaoEncontrado("Id do Autor não localizao."))
+            }
+
           } catch (erro) {
             next(erro);
           }
@@ -58,9 +64,13 @@ class AutorController {
         try {
             const id = request.params.id;
       
-            await autores.findByIdAndDelete(id);
-      
-            response.status(200).send({message: "Autor removido com sucesso"});
+            const autorResultado = await autores.findByIdAndDelete(id);
+
+            if(autorResultado !== null){
+              response.status(200).send({message: "Autor removido com sucesso"});
+            } else {
+              next(new NaoEncontrado("Id do Autor não localizado."))
+            }
           } catch (erro) {
             next(erro);
           }
