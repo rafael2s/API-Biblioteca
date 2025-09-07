@@ -1,13 +1,15 @@
 import NaoEncontrado from "../erros/NaoEncontrado.js";
-import autores from "../models/Autor.js"
+import { autores } from "../models/index.js"
 
 
 class AutorController {
-    static listarAutores = async (request, response) => {
+    static listarAutores = async (request, response, next) => {
         try {
-           const autoresResultado = await autores.find();
-    
-           response.status(200).json(autoresResultado);
+           const autoresResultado = autores.find();
+
+           request.autorResultado = autoresResultado;
+
+           next();
         } catch (erro) {
             response.status(500).json({ message: "Erro interno no servidor" });
         }
@@ -43,7 +45,7 @@ class AutorController {
           }
     }
 
-    static async atualizarAutor (request, response, next) {
+    static atualizarAutor = async (request, response, next) => {
         try {
             const id = request.params.id;
        
@@ -60,7 +62,7 @@ class AutorController {
           }
     }
 
-    static async excluirAutor (request, response, next) {
+    static excluirAutor = async (request, response, next) => {
         try {
             const id = request.params.id;
       

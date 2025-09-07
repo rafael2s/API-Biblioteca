@@ -1,12 +1,14 @@
 import NaoEncontrado from "../erros/NaoEncontrado.js";
-import livros from "../models/Livro.js";
+import { autores, livros } from "../models/index.js";
 
 class LivroController {
     static async listarLivros (request, response, next) {
         try {
-            //throw new Error();
-            const livrosResultado = await livros.find().populate("autor").exec();
-            response.status(200).json(livrosResultado);
+            const buscaLivros = livros.find();
+
+            request.resultado = buscaLivros;
+
+            next();
         } catch (erro) {
             next(erro);
         }
@@ -67,17 +69,55 @@ class LivroController {
         } catch (erro) {
             next(erro);
         }
-    }
+    };
 
-    static async listarLivrosPorEditora (request, response, next) {
+    static listarLivrosPorFiltro (request, response, next) {
         try {
-            const editora = request.query.editora;
-            const livrosPorEditora = await livros.find({ editora: editora });
-            response.status(200).json(livrosPorEditora)
+            const busca = processaBusca(request.query);
+
+            if(busca !== null) {
+                const livrosResultado = livros.find(busca).populate("autor");
+
+                request.resultado = livrosResultado;
+
+                next();
+            } else {
+                response.status(200).send([]);
+            }
         } catch (erro) {
             next(erro);
         }
+    };
+}
+
+async function processaBusca(parametros){
+    const { editora , titulo, minPaginas, maxPaginas, nomeAutor } = parametros;
+            
+    let busca = {};
+    
+    if(editora) busca.editora = editora;
+    if(titulo) busca.titulo = { $regex: titulo, $options: "i" };
+
+    if(minPaginas || maxPaginas) busca.numeroPaginas = {};
+
+    //gte = Greater Than or Equal = maior ou igual que... (operador do mongoDB)
+    if(minPaginas) busca.numeroPaginas.$gte = minPaginas;
+    // lte = Less Than or Equal = Menor ou mais que... (operador do mongoDB)
+    if(maxPaginas) busca.numeroPaginas.$lte = maxPaginas;
+
+    if(nomeAutor) {
+        const autor = await autores.findOne({ nome: nomeAutor });
+
+        if(autor !== null) {   
+            busca.autor = autor._id;
+
+        } else {
+            busca = null;
+        }
+
     }
-};
+
+    return busca;
+}
 
 export default LivroController;
